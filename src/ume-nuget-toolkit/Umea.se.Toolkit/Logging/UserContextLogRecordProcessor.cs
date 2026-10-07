@@ -28,6 +28,12 @@ public sealed class UserContextLogRecordProcessor(IHttpContextAccessor httpConte
             attributes.Add(new KeyValuePair<string, object?>("microsoft.session.id", sessionId));
         }
 
+        string? userAgent = headers.UserAgent.FirstOrDefault();
+        if (!string.IsNullOrEmpty(userAgent))
+        {
+            attributes.Add(new KeyValuePair<string, object?>("user_agent.original", userAgent));
+        }
+
         if (attributes.Count > 0)
         {
             data.Attributes = [.. (data.Attributes ?? []), .. attributes];
