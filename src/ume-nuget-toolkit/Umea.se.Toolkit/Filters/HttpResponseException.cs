@@ -22,20 +22,25 @@ public class HttpResponseException : Exception
     }
 }
 
+// Public parameterless constructor and setters are required by XmlSerializer (Accept: application/xml).
 public class ResponseBody
 {
-    internal ResponseBody(string? message = null, string? stackTrace = null)
+    public ResponseBody()
+    {
+    }
+
+    internal ResponseBody(string? message, string? stackTrace = null)
     {
         Message = message;
         StackTrace = stackTrace;
     }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? StatusCode { get; internal set; }
+    public string? StatusCode { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Message { get; internal set; }
+    public string? Message { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? StackTrace { get; internal set; }
+    public string? StackTrace { get; set; }
 }
