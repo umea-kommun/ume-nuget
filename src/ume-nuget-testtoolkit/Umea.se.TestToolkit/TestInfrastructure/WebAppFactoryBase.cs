@@ -29,6 +29,12 @@ public class WebAppFactoryBase<TProgram, TClients> : WebApplicationFactory<TProg
 {
     private readonly string _testProjectRootDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
 
+    static WebAppFactoryBase()
+    {
+        // Every test host watches its config files; Linux agents allow only 128 inotify instances per user.
+        Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "true");
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
