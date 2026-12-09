@@ -45,11 +45,28 @@ public abstract partial class ApplicationConfigBase
         return Configuration[key] ?? throw new ConfigurationNotFoundException(key);
     }
 
+    /// <summary>
+    /// Like <see cref="GetValue(string)"/>, but throws <see cref="ConfigurationEmptyException"/> when the value is empty or whitespace.
+    /// </summary>
+    protected string GetRequiredValue(string key)
+    {
+        string value = GetValue(key);
+
+        return string.IsNullOrWhiteSpace(value) ? throw new ConfigurationEmptyException(key) : value;
+    }
+
+    /// <summary>
+    /// Binds the section to <typeparamref name="T"/>. Every non-nullable <c>required</c> member, also in nested objects,
+    /// must be configured: <see cref="ConfigurationNotFoundException"/> when it is missing,
+    /// <see cref="ConfigurationEmptyException"/> when a required string is empty or whitespace.
+    /// </summary>
     protected T GetValue<T>(string key) where T : class
     {
-        return Configuration
-            .GetSection(key)
-            .Get<T>() ?? throw new InvalidCastException($"Could not cast configuration [{key}] to type {typeof(T).Name}!");
+        IConfigurationSection section = Configuration.GetSection(key);
+        T value = section.Get<T>() ?? throw new InvalidCastException($"Could not cast configuration [{key}] to type {typeof(T).Name}!");
+        RequiredConfigurationValidator.Validate(value, section);
+
+        return value;
     }
 
     protected string[] GetArray(string key)
@@ -92,6 +109,9 @@ public abstract partial class ApplicationConfigBase
         return [];
     }
 
+    /// <summary>
+    /// Binds each child of the section to <typeparamref name="T"/>, validating required members as <see cref="GetValue{T}(string)"/> does.
+    /// </summary>
     protected T[] GetArray<T>(string key) where T : class, new()
     {
         return [.. Configuration.GetSection(key)
@@ -100,6 +120,7 @@ public abstract partial class ApplicationConfigBase
             {
                 T instance = new();
                 section.Bind(instance);
+                RequiredConfigurationValidator.Validate(instance, section);
                 return instance;
             })];
     }
